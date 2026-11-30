@@ -52,3 +52,13 @@
   animation-play-state: paused;
 }
 
+/* Prevent iOS Safari / Mobile automatic zoom on input focus */
+@media screen and (max-width: 820px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+

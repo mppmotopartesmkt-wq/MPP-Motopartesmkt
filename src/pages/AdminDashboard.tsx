@@ -613,7 +613,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
   };
 
   return (
-    <div className="min-h-screen bg-[#dce0e6] p-2 sm:p-4 lg:p-6 flex items-start justify-center font-sans antialiased text-gray-900">
+    <div className="min-h-screen bg-[#dce0e6] p-2 sm:p-4 lg:p-6 flex items-start justify-center font-sans antialiased text-gray-900 overflow-x-hidden">
       
       {/* Mobile Header Bar */}
       <div className="lg:hidden fixed top-0 left-0 right-0 z-40 bg-[#eef1f6]/95 backdrop-blur-md border-b border-gray-200/80 px-4 py-3 flex items-center justify-between shadow-xs">
@@ -652,7 +652,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
       </div>
 
       {/* Main Dashboard Canvas matching Image 2 */}
-      <div className="w-full max-w-[1680px] bg-[#eef1f6] rounded-[28px] sm:rounded-[36px] shadow-2xl border border-white/60 p-4 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-6 lg:gap-8 min-h-[92vh] mt-14 lg:mt-0 relative">
+      <div className="w-full max-w-full lg:max-w-[1680px] bg-[#eef1f6] rounded-[24px] sm:rounded-[36px] shadow-2xl border border-white/60 p-3 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8 min-h-[92vh] mt-14 lg:mt-0 relative overflow-hidden">
         
         {/* Mobile Sidebar Overlay */}
         {isMobileSidebarOpen && (
@@ -1839,52 +1839,54 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
 
             {/* Coupons List */}
             <div className="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-xs">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] tracking-wider border-b border-gray-200 font-bold">
-                  <tr>
-                    <th className="py-3.5 px-4">Código</th>
-                    <th className="py-3.5 px-4">Tipo</th>
-                    <th className="py-3.5 px-4">Descuento</th>
-                    <th className="py-3.5 px-4">Usos Realizados</th>
-                    <th className="py-3.5 px-4">Límite</th>
-                    <th className="py-3.5 px-4">Estado</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {coupons.length === 0 ? (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead className="bg-gray-50 text-gray-500 uppercase text-[10px] tracking-wider border-b border-gray-200 font-bold">
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
-                        No hay cupones registrados. Crea uno arriba para comenzar.
-                      </td>
+                      <th className="py-3.5 px-4">Código</th>
+                      <th className="py-3.5 px-4">Tipo</th>
+                      <th className="py-3.5 px-4">Descuento</th>
+                      <th className="py-3.5 px-4">Usos Realizados</th>
+                      <th className="py-3.5 px-4">Límite</th>
+                      <th className="py-3.5 px-4">Estado</th>
                     </tr>
-                  ) : (
-                    coupons.map((c) => (
-                      <tr key={c.code} className="hover:bg-gray-50/80">
-                        <td className="py-3.5 px-4 font-mono font-black text-gray-900">
-                          {c.code}
-                        </td>
-                        <td className="py-3.5 px-4 text-gray-600 uppercase font-medium">
-                          {c.discount_type}
-                        </td>
-                        <td className="py-3.5 px-4 font-black text-gray-900">
-                          {c.discount_value}%
-                        </td>
-                        <td className="py-3.5 px-4 text-gray-600 font-medium">
-                          {c.current_uses}
-                        </td>
-                        <td className="py-3.5 px-4 text-gray-500">
-                          {c.max_uses}
-                        </td>
-                        <td className="py-3.5 px-4">
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold uppercase">
-                            Activo
-                          </span>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {coupons.length === 0 ? (
+                      <tr>
+                        <td colSpan={6} className="py-8 text-center text-gray-400 text-xs">
+                          No hay cupones registrados. Crea uno arriba para comenzar.
                         </td>
                       </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
+                    ) : (
+                      coupons.map((c) => (
+                        <tr key={c.code} className="hover:bg-gray-50/80">
+                          <td className="py-3.5 px-4 font-mono font-black text-gray-900">
+                            {c.code}
+                          </td>
+                          <td className="py-3.5 px-4 text-gray-600 uppercase font-medium">
+                            {c.discount_type}
+                          </td>
+                          <td className="py-3.5 px-4 font-black text-gray-900">
+                            {c.discount_value}%
+                          </td>
+                          <td className="py-3.5 px-4 text-gray-600 font-medium">
+                            {c.current_uses}
+                          </td>
+                          <td className="py-3.5 px-4 text-gray-500">
+                            {c.max_uses}
+                          </td>
+                          <td className="py-3.5 px-4">
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-extrabold uppercase">
+                              Activo
+                            </span>
+                          </td>
+                        </tr>
+                      ))
+                    )}
+                  </tbody>
+                </table>
+              </div>
             </div>
 
           </div>
@@ -1994,24 +1996,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
       {/* MODAL: CREAR / EDITAR PRODUCTO */}
       {/* ========================================================================= */}
       {isProductModalOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl text-gray-900 my-8 animate-in fade-in zoom-in-95 duration-200">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl text-gray-900 my-auto sm:my-8 animate-in fade-in zoom-in-95 duration-200">
             
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-white">
+            <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
               <h3 className="text-sm font-black uppercase text-gray-900 tracking-wider">
                 {editingProduct?.id ? 'Editar Producto' : 'Crear Nuevo Producto en Catálogo'}
               </h3>
               <button
                 onClick={() => setIsProductModalOpen(false)}
-                className="p-1 text-gray-400 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
+                className="p-1.5 text-gray-400 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
+                title="Cerrar"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveProductSubmit} className="p-6 space-y-4 text-xs">
+            <form onSubmit={handleSaveProductSubmit} className="p-3.5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
               
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 <div className="sm:col-span-2">
                   <label className="block text-gray-700 font-bold mb-1">
                     Nombre del Producto *
@@ -2039,48 +2042,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
                 <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Precio Normal (COP) *
+                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Normal (COP)">
+                    Precio Normal *
                   </label>
                   <input
                     type="number"
                     required
                     value={editingProduct?.price || 0}
                     onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-black"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-black"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Precio Por Mayor (COP)
+                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Por Mayor (COP)">
+                    Precio Mayorista
                   </label>
                   <input
                     type="number"
                     value={editingProduct?.wholesale_price || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, wholesale_price: Number(e.target.value) || null })}
                     placeholder="Mayorista"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Precio Oferta (COP)
+                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Oferta (COP)">
+                    Precio Oferta
                   </label>
                   <input
                     type="number"
                     value={editingProduct?.discount_price || ''}
                     onChange={(e) => setEditingProduct({ ...editingProduct, discount_price: Number(e.target.value) || null })}
                     placeholder="Opcional"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-gray-700 font-bold mb-1">
+                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Stock (Unidades)">
                     Stock (Unid) *
                   </label>
                   <input
@@ -2088,12 +2091,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     required
                     value={editingProduct?.stock_qty || 0}
                     onChange={(e) => setEditingProduct({ ...editingProduct, stock_qty: Number(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
+                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                 <div>
                   <label className="block text-gray-700 font-bold mb-1">
                     Categoría *
@@ -2148,18 +2151,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               </div>
 
               {/* SECCIÓN 1: FOTOS DEL PRODUCTO (SUPABASE STORAGE & GALERÍA) */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <div>
                     <span className="text-gray-900 font-bold flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-black" /> Fotografías del Producto ({editingProduct?.images?.length || 0})
+                      <ImageIcon className="w-4 h-4 text-black shrink-0" /> Fotografías del Producto ({editingProduct?.images?.length || 0})
                     </span>
                     <span className="text-[10px] text-gray-500 block">
                       Sube una o varias fotos. Organiza el orden: la <strong>Foto #1</strong> es la portada.
                     </span>
                   </div>
 
-                  <label className="cursor-pointer bg-black hover:bg-gray-800 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center gap-1.5 shadow-xs shrink-0">
+                  <label className="cursor-pointer bg-black hover:bg-gray-800 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-xs shrink-0 w-full sm:w-auto">
                     <Upload className="w-3.5 h-3.5 text-lime" />
                     <span>{photoUploadProgress || (modalUploading === 'photo' ? 'Subiendo...' : 'Subir Fotos (Múltiples)')}</span>
                     <input
@@ -2174,13 +2177,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                 </div>
 
                 {/* Input manual URL foto */}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     placeholder="O pegar URL de imagen directa (https://...)"
                     value={newPhotoUrl}
                     onChange={(e) => setNewPhotoUrl(e.target.value)}
-                    className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
+                    className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
                   />
                   <button
                     type="button"
@@ -2193,7 +2196,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                       });
                       setNewPhotoUrl('');
                     }}
-                    className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3 py-1.5 rounded-lg font-bold text-xs transition-colors shrink-0"
+                    className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3.5 py-2 rounded-lg font-bold text-xs transition-colors shrink-0 w-full sm:w-auto"
                   >
                     Añadir URL
                   </button>
@@ -2201,7 +2204,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
 
                 {/* Lista interactiva de fotos organizables */}
                 <div className="space-y-2 pt-1">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
                     {(editingProduct?.images || []).map((imgUrl, idx) => {
                       const isCover = idx === 0;
                       return (
@@ -2303,14 +2306,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               </div>
 
               {/* SECCIÓN 2: VIDEOS DEL PRODUCTO (SUPABASE STORAGE) */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                   <span className="text-gray-900 font-bold flex items-center gap-2">
-                    <Video className="w-4 h-4 text-purple-600" /> Videos del Producto (Supabase Storage)
+                    <Video className="w-4 h-4 text-purple-600 shrink-0" /> Videos del Producto (Supabase Storage)
                   </span>
 
-                  <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px] uppercase px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 shadow-xs">
-                    <Upload className="w-3.5 h-3.5" />
+                  <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-xs shrink-0 w-full sm:w-auto">
+                    <Upload className="w-3.5 h-3.5 text-white" />
                     <span>{modalUploading === 'video' ? 'Subiendo...' : 'Subir Video'}</span>
                     <input
                       type="file"
@@ -2323,13 +2326,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                 </div>
 
                 {/* Input manual URL video */}
-                <div className="flex gap-2">
+                <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     type="text"
                     placeholder="O pegar URL de video (https://... mp4, webm o link directo)"
                     value={newVideoUrl}
                     onChange={(e) => setNewVideoUrl(e.target.value)}
-                    className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-1.5 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
+                    className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
                   />
                   <button
                     type="button"
@@ -2342,9 +2345,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                       });
                       setNewVideoUrl('');
                     }}
-                    className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3 py-1.5 rounded-lg font-bold text-xs transition-colors"
+                    className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3.5 py-2 rounded-lg font-bold text-xs transition-colors shrink-0 w-full sm:w-auto"
                   >
-                    Añadir
+                    Añadir URL
                   </button>
                 </div>
 
@@ -2391,23 +2394,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               </div>
 
               {/* Logistics / Packing Specs */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+              <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
                 <span className="text-gray-900 font-bold block">
                   Especificaciones de Empaque & Importación
                 </span>
-                <div className="grid grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
                   <div>
-                    <label className="block text-[10px] text-gray-500 font-medium">Peso Bruto (kg)</label>
+                    <label className="block text-[10px] text-gray-500 font-medium mb-1">Peso Bruto (kg)</label>
                     <input
                       type="number"
                       step="0.01"
                       value={editingProduct?.gross_weight_kg || 0}
                       onChange={(e) => setEditingProduct({ ...editingProduct, gross_weight_kg: Number(e.target.value) })}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-gray-900 font-medium"
+                      className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-gray-500 font-medium">Largo x Ancho (mm)</label>
+                    <label className="block text-[10px] text-gray-500 font-medium mb-1">Largo x Ancho (mm)</label>
                     <input
                       type="text"
                       placeholder="380x290"
@@ -2419,16 +2422,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                           width_mm: Number(parts[1]) || 0,
                         });
                       }}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-gray-900 font-medium"
+                      className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-gray-500 font-medium">Detalles Empaque</label>
+                    <label className="block text-[10px] text-gray-500 font-medium mb-1">Detalles Empaque</label>
                     <input
                       type="text"
                       value={editingProduct?.package_details || ''}
                       onChange={(e) => setEditingProduct({ ...editingProduct, package_details: e.target.value })}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2 py-1.5 text-gray-900 font-medium"
+                      className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium"
                     />
                   </div>
                 </div>
@@ -2437,7 +2440,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               {/* Feedback Alert Banner */}
               {saveFeedback && (
                 <div
-                  className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs font-bold ${
+                  className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs font-bold break-words ${
                     saveFeedback.type === 'success'
                       ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                       : 'bg-red-50 text-red-800 border-red-200'
@@ -2448,11 +2451,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                   ) : (
                     <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                   )}
-                  <span>{saveFeedback.message}</span>
+                  <span className="flex-1">{saveFeedback.message}</span>
                 </div>
               )}
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-gray-100">
+              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 pt-3 border-t border-gray-100 shrink-0">
                 <button
                   type="button"
                   disabled={isSaving}
@@ -2460,14 +2463,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     setIsProductModalOpen(false);
                     setSaveFeedback(null);
                   }}
-                  className="px-4 py-2 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold transition-colors disabled:opacity-50"
+                  className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold transition-colors disabled:opacity-50 text-center"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
-                  className="px-6 py-2.5 rounded-lg bg-black hover:bg-gray-800 text-white font-black uppercase tracking-wider shadow-sm transition-colors flex items-center gap-2 disabled:opacity-60"
+                  className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-lg bg-black hover:bg-gray-800 text-white font-black uppercase tracking-wider shadow-sm transition-colors flex items-center gap-2 disabled:opacity-60"
                 >
                   {isSaving ? (
                     <>
@@ -2481,7 +2484,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               </div>
 
             </form>
-
           </div>
         </div>
       )}
