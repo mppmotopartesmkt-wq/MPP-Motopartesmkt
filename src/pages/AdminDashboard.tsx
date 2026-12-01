@@ -643,7 +643,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
           </button>
           <button
             onClick={onBackToStore}
-            className="bg-black text-white text-[11px] font-bold px-3 py-1.5 rounded-full flex items-center gap-1"
+            className="bg-black text-white text-[11px] font-bold px-3 py-1.5 rounded-xl flex items-center gap-1 shadow-xs"
           >
             <ArrowLeft className="w-3 h-3 text-lime" />
             <span>Tienda</span>
@@ -652,7 +652,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
       </div>
 
       {/* Main Dashboard Canvas matching Image 2 */}
-      <div className="w-full max-w-full lg:max-w-[1680px] bg-[#eef1f6] rounded-[24px] sm:rounded-[36px] shadow-2xl border border-white/60 p-3 sm:p-6 lg:p-8 flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8 min-h-[92vh] mt-14 lg:mt-0 relative overflow-hidden">
+      <div className="w-full max-w-full lg:max-w-[1680px] bg-[#eef1f6] rounded-[24px] sm:rounded-[36px] shadow-2xl border border-white/60 p-3 sm:p-5 lg:p-8 flex flex-col lg:flex-row gap-4 sm:gap-6 lg:gap-8 min-h-[92vh] mt-14 lg:mt-0 relative overflow-hidden">
         
         {/* Mobile Sidebar Overlay */}
         {isMobileSidebarOpen && (
@@ -863,7 +863,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
         <div className="flex-1 flex flex-col gap-6 min-w-0">
           
           {/* Top Header of Main Area matching Image 2 */}
-          <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <header className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4">
             <div>
               <h1 className="text-xl sm:text-2xl font-black text-gray-900 tracking-tight flex items-center gap-2">
                 <span>Bienvenido, Administrador</span>
@@ -875,8 +875,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
             </div>
 
             {/* Utility pill bar on top right matching Image 2 */}
-            <div className="flex items-center gap-2.5 self-start sm:self-auto">
-              <div className="bg-white/80 backdrop-blur-md border border-gray-200/80 rounded-full px-3.5 py-1.5 flex items-center gap-3 shadow-xs text-gray-500">
+            <div className="flex items-center gap-2.5 flex-wrap sm:flex-nowrap justify-between sm:justify-end">
+              <div className="bg-white/80 backdrop-blur-md border border-gray-200/80 rounded-xl px-3 py-1.5 flex items-center gap-3 shadow-xs text-gray-500">
                 {/* Quick search button */}
                 <button
                   onClick={() => {
@@ -933,16 +933,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               {/* Volver a la Tienda button */}
               <button
                 onClick={onBackToStore}
-                className="bg-black hover:bg-gray-800 text-white font-black text-xs px-4 py-2 rounded-full flex items-center gap-1.5 transition-all shadow-xs shrink-0"
+                className="bg-black hover:bg-gray-800 text-white font-black text-xs px-3.5 py-2 rounded-xl flex items-center gap-1.5 transition-all shadow-xs shrink-0"
               >
                 <ArrowLeft className="w-3.5 h-3.5 text-lime" />
-                <span className="hidden sm:inline">Volver a la Tienda</span>
+                <span>Volver a la Tienda</span>
               </button>
             </div>
           </header>
 
           {/* Secondary Subtabs Pill Bar matching Image 2 */}
-          <div className="bg-gray-200/70 p-1.5 rounded-full inline-flex items-center gap-1 sm:gap-4 overflow-x-auto max-w-full text-xs font-semibold text-gray-600">
+          <div className="bg-gray-200/70 p-1.5 rounded-2xl flex items-center gap-1 sm:gap-2 overflow-x-auto max-w-full text-xs font-semibold text-gray-600 scrollbar-none shrink-0">
             {[
               { id: 'inventory', label: 'Gestión de Inventario' },
               { id: 'orders', label: 'Pedidos & Despachos' },
@@ -954,9 +954,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                 <button
                   key={subtab.id}
                   onClick={() => setActiveTab(subtab.id as any)}
-                  className={`px-4 py-1.5 rounded-full text-xs font-bold transition-all whitespace-nowrap ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 ${
                     active
-                      ? 'bg-white text-gray-900 shadow-xs'
+                      ? 'bg-white text-gray-900 shadow-xs font-black'
                       : 'text-gray-600 hover:text-black hover:bg-white/50'
                   }`}
                 >
@@ -967,7 +967,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
           </div>
 
           {/* Action Row matching Image 2 "+ Add New Order" and filter pill */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div className="flex items-center gap-2 flex-wrap">
               <button
                 onClick={() => {
@@ -986,7 +986,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                   });
                   setIsProductModalOpen(true);
                 }}
-                className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-full px-4 py-2 text-xs font-bold text-gray-900 shadow-xs flex items-center gap-1.5 transition-all"
+                className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2 text-xs font-bold text-gray-900 shadow-xs flex items-center gap-1.5 transition-all shrink-0"
               >
                 <span>+ Nuevo Producto</span>
               </button>
@@ -994,26 +994,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
               <button
                 onClick={handleManualSync}
                 disabled={isSyncing}
-                className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-full px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-50"
+                className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs flex items-center gap-1.5 transition-all disabled:opacity-50 shrink-0"
                 title="Sincronizar productos pendientes con Supabase"
               >
                 <RefreshCw className={`w-3.5 h-3.5 text-gray-500 ${isSyncing ? 'animate-spin text-lime-dark' : ''}`} />
-                <span className="hidden md:inline">{isSyncing ? 'Sincronizando...' : 'Sincronizar Nube'}</span>
+                <span>{isSyncing ? 'Sincronizando...' : 'Sincronizar Nube'}</span>
               </button>
 
               <button
                 onClick={handleExportCSV}
-                className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-full px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs flex items-center gap-1.5 transition-all"
+                className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-xl px-3.5 py-2 text-xs font-bold text-gray-700 shadow-xs flex items-center gap-1.5 transition-all shrink-0"
                 title="Descargar inventario CSV"
               >
                 <Download className="w-3.5 h-3.5 text-gray-500" />
-                <span className="hidden md:inline">Exportar CSV</span>
+                <span>Exportar CSV</span>
               </button>
             </div>
 
             {/* Quick Search & Status Pill Filter */}
-            <div className="flex items-center gap-2 self-stretch sm:self-auto">
-              <div className="relative flex-1 sm:w-64">
+            <div className="flex items-center gap-2 w-full xl:w-auto">
+              <div className="relative flex-1 xl:w-64">
                 <Search className="w-3.5 h-3.5 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
                   id="inventory-search-input"
@@ -1024,7 +1024,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     setSearchTerm(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full bg-white border border-gray-200/80 rounded-full pl-8 pr-7 py-2 text-xs text-gray-800 shadow-xs focus:outline-none focus:border-black font-medium"
+                  className="w-full bg-white border border-gray-200/80 rounded-xl pl-8 pr-7 py-2 text-xs text-gray-800 shadow-xs focus:outline-none focus:border-black font-medium"
                 />
                 {searchTerm && (
                   <button
@@ -1039,7 +1039,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                 )}
               </div>
 
-              <div className="relative bg-white border border-gray-200/80 rounded-full px-3 py-1.5 shadow-xs flex items-center gap-1.5 text-xs font-bold text-gray-700 cursor-pointer">
+              <div className="relative bg-white border border-gray-200/80 rounded-xl px-3 py-2 shadow-xs flex items-center gap-1.5 text-xs font-bold text-gray-700 cursor-pointer shrink-0">
                 <select
                   value={selectedStockLevel}
                   onChange={(e) => {
@@ -1297,7 +1297,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                 </div>
 
                 {/* Primary Action Buttons */}
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex flex-wrap items-center gap-2">
                   <button
                     onClick={handleManualSync}
                     disabled={isSyncing}
@@ -1305,7 +1305,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     className="bg-gray-100 hover:bg-gray-200 disabled:opacity-50 text-gray-800 font-black text-xs uppercase px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all border border-gray-200"
                   >
                     <RefreshCw className={`w-4 h-4 text-gray-600 ${isSyncing ? 'animate-spin text-lime' : ''}`} />
-                    <span className="hidden sm:inline">{isSyncing ? 'Sincronizando...' : 'Sincronizar Nube'}</span>
+                    <span>{isSyncing ? 'Sincronizando...' : 'Sincronizar'}</span>
                   </button>
 
                   <button
@@ -1314,7 +1314,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     className="bg-gray-100 hover:bg-gray-200 text-gray-800 font-black text-xs uppercase px-3.5 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all border border-gray-200"
                   >
                     <Download className="w-4 h-4 text-gray-600" />
-                    <span className="hidden sm:inline">Exportar CSV</span>
+                    <span>Exportar CSV</span>
                   </button>
 
                   <button
@@ -1830,7 +1830,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     setNewCouponCode('');
                     setNewCouponValue(0);
                   }}
-                  className="bg-black hover:bg-gray-800 text-white font-black text-xs uppercase px-5 py-2 rounded-lg transition-colors shadow-xs"
+                  className="bg-black hover:bg-gray-800 text-white font-black text-xs uppercase px-5 py-2.5 rounded-xl transition-colors shadow-xs"
                 >
                   Agregar Cupón
                 </button>
