@@ -1,5 +1,32 @@
 import { supabase, isSupabaseConfigured } from './supabase';
-import { Product, Coupon, CheckoutResult } from '../types';
+import { Product, ProductTechSpecs, Coupon, CheckoutResult } from '../types';
+
+export const normalizeTechSpecs = (specs?: ProductTechSpecs | null): ProductTechSpecs | null => {
+  if (!specs || typeof specs !== 'object') return null;
+
+  const cleanStr = (val?: string) => (typeof val === 'string' ? val.trim() : '');
+  const features = Array.isArray(specs.tech_features)
+    ? specs.tech_features.map((f) => cleanStr(f)).filter(Boolean)
+    : [];
+
+  const cleaned: ProductTechSpecs = {};
+  if (cleanStr(specs.tech_title)) cleaned.tech_title = cleanStr(specs.tech_title);
+  if (cleanStr(specs.tech_description)) cleaned.tech_description = cleanStr(specs.tech_description);
+  if (features.length > 0) cleaned.tech_features = features;
+  if (cleanStr(specs.spec_card_badge)) cleaned.spec_card_badge = cleanStr(specs.spec_card_badge);
+  if (cleanStr(specs.spec_card_title)) cleaned.spec_card_title = cleanStr(specs.spec_card_title);
+  if (cleanStr(specs.spec_card_description)) cleaned.spec_card_description = cleanStr(specs.spec_card_description);
+  if (cleanStr(specs.spec_metric_label)) cleaned.spec_metric_label = cleanStr(specs.spec_metric_label);
+  if (cleanStr(specs.spec_metric_value)) cleaned.spec_metric_value = cleanStr(specs.spec_metric_value);
+  if (cleanStr(specs.compat_title)) cleaned.compat_title = cleanStr(specs.compat_title);
+  if (cleanStr(specs.compat_description)) cleaned.compat_description = cleanStr(specs.compat_description);
+  if (cleanStr(specs.compat_models)) cleaned.compat_models = cleanStr(specs.compat_models);
+  if (cleanStr(specs.compat_displacement)) cleaned.compat_displacement = cleanStr(specs.compat_displacement);
+  if (cleanStr(specs.compat_position)) cleaned.compat_position = cleanStr(specs.compat_position);
+  if (cleanStr(specs.compat_mounting)) cleaned.compat_mounting = cleanStr(specs.compat_mounting);
+
+  return Object.keys(cleaned).length > 0 ? cleaned : null;
+};
 
 export const getDefaultCategoryPhoto = (category?: string): string => {
   const norm = (category || '')
@@ -1045,6 +1072,7 @@ export const syncLocalProductsToSupabase = async (): Promise<{
 
       const targetId = existingBySku?.id || (isValidUUID(item.id) ? item.id! : generateUUID());
 
+      const cleanedSpecs = normalizeTechSpecs(item.dimensions);
       const payload: any = {
         id: targetId,
         sku: cleanSku,
@@ -1064,6 +1092,16 @@ export const syncLocalProductsToSupabase = async (): Promise<{
             : [getDefaultCategoryPhoto(item.category || 'Repuestos')],
         videos: item.videos || [],
         description: item.description || '',
+        length_mm: item.length_mm ? Number(item.length_mm) : null,
+        width_mm: item.width_mm ? Number(item.width_mm) : null,
+        height_mm: item.height_mm ? Number(item.height_mm) : null,
+        package_details: item.package_details || null,
+        gross_weight_kg: item.gross_weight_kg ? Number(item.gross_weight_kg) : null,
+        net_weight_kg: item.net_weight_kg ? Number(item.net_weight_kg) : null,
+        dimensions: cleanedSpecs,
+        materials: cleanedSpecs?.tech_features || item.materials || [],
+        warranty: item.warranty?.trim() || null,
+        shipping_returns_info: item.shipping_returns_info?.trim() || null,
         rating: item.rating || 5.0,
         reviews_count: item.reviews_count || 1,
       };
@@ -1148,6 +1186,7 @@ export const saveProduct = async (
         targetId = generateUUID();
       }
 
+      const cleanedSpecs = normalizeTechSpecs(product.dimensions);
       const fullProduct: Product = {
         id: targetId,
         sku: cleanSku,
@@ -1173,6 +1212,10 @@ export const saveProduct = async (
         package_details: product.package_details || null,
         gross_weight_kg: product.gross_weight_kg ? Number(product.gross_weight_kg) : null,
         net_weight_kg: product.net_weight_kg ? Number(product.net_weight_kg) : null,
+        dimensions: cleanedSpecs,
+        materials: cleanedSpecs?.tech_features || product.materials || [],
+        warranty: product.warranty?.trim() || null,
+        shipping_returns_info: product.shipping_returns_info?.trim() || null,
         rating: product.rating || 5.0,
         reviews_count: product.reviews_count || 1,
       };
@@ -1226,6 +1269,7 @@ export const saveProduct = async (
     targetId = generateUUID();
   }
 
+  const cleanedSpecs = normalizeTechSpecs(product.dimensions);
   const fullProduct: Product = {
     id: targetId,
     sku: cleanSku,
@@ -1251,6 +1295,10 @@ export const saveProduct = async (
     package_details: product.package_details || null,
     gross_weight_kg: product.gross_weight_kg ? Number(product.gross_weight_kg) : null,
     net_weight_kg: product.net_weight_kg ? Number(product.net_weight_kg) : null,
+    dimensions: cleanedSpecs,
+    materials: cleanedSpecs?.tech_features || product.materials || [],
+    warranty: product.warranty?.trim() || null,
+    shipping_returns_info: product.shipping_returns_info?.trim() || null,
     rating: product.rating || 5.0,
     reviews_count: product.reviews_count || 1,
   };

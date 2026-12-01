@@ -42,8 +42,15 @@ import {
   Settings,
   Menu,
   ChevronDown,
+  Wrench,
+  Layers,
+  Award,
+  ShieldCheck,
+  Truck,
+  Box,
+  Compass,
 } from 'lucide-react';
-import { Product, Coupon } from '../types';
+import { Product, ProductTechSpecs, Coupon } from '../types';
 import {
   fetchProducts,
   fetchOrders,
@@ -105,6 +112,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
 
   // Modal for new/edit product
   const [isProductModalOpen, setIsProductModalOpen] = useState(false);
+  const [modalTab, setModalTab] = useState<'general' | 'technical' | 'compatibility' | 'logistics'>('general');
   const [editingProduct, setEditingProduct] = useState<Partial<Product> | null>(null);
   const [modalUploading, setModalUploading] = useState<'photo' | 'video' | null>(null);
   const [photoUploadProgress, setPhotoUploadProgress] = useState('');
@@ -484,16 +492,49 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
     e.target.value = '';
   };
 
+  // Helpers para editar Ficha Técnica y Compatibilidad (almacenados en JSONB dimensions)
+  const updateEditingTechSpec = <K extends keyof ProductTechSpecs>(
+    field: K,
+    value: ProductTechSpecs[K]
+  ) => {
+    setEditingProduct((prev) => {
+      if (!prev) return prev;
+      return {
+        ...prev,
+        dimensions: {
+          ...(prev.dimensions || {}),
+          [field]: value,
+        },
+      };
+    });
+  };
+
+  const getTechFeaturesArray = (): string[] => {
+    const raw =
+      editingProduct?.dimensions?.tech_features && editingProduct.dimensions.tech_features.length > 0
+        ? editingProduct.dimensions.tech_features
+        : editingProduct?.materials || [];
+    return [raw[0] || '', raw[1] || '', raw[2] || '', raw[3] || ''];
+  };
+
+  const updateTechFeatureAt = (index: number, value: string) => {
+    const current = getTechFeaturesArray();
+    current[index] = value;
+    updateEditingTechSpec('tech_features', current);
+  };
+
   // Handle Save Product with validation, feedback, and loading state
   const handleSaveProductSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaveFeedback(null);
 
     if (!editingProduct?.name?.trim()) {
+      setModalTab('general');
       setSaveFeedback({ type: 'error', message: 'Por favor ingresa el nombre del producto.' });
       return;
     }
     if (!editingProduct?.sku?.trim()) {
+      setModalTab('general');
       setSaveFeedback({ type: 'error', message: 'Por favor ingresa un SKU único.' });
       return;
     }
@@ -504,6 +545,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
       (p) => p.sku?.trim().toLowerCase() === cleanSkuInput && p.id !== editingProduct.id
     );
     if (skuConflict) {
+      setModalTab('general');
       setSaveFeedback({
         type: 'error',
         message: `El SKU "${editingProduct.sku.trim()}" ya está registrado en el producto "${skuConflict.name}". Por favor ingresa un SKU único.`,
@@ -512,6 +554,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
     }
 
     if (!editingProduct?.price || Number(editingProduct.price) <= 0) {
+      setModalTab('general');
       setSaveFeedback({ type: 'error', message: 'Por favor ingresa un precio válido mayor a 0.' });
       return;
     }
@@ -984,6 +1027,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                     videos: [],
                     is_active: true,
                   });
+                  setModalTab('general');
+                  setSaveFeedback(null);
                   setIsProductModalOpen(true);
                 }}
                 className="bg-white hover:bg-gray-50 border border-gray-200/80 rounded-xl px-4 py-2 text-xs font-bold text-gray-900 shadow-xs flex items-center gap-1.5 transition-all shrink-0"
@@ -1332,6 +1377,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                         videos: [],
                         is_active: true,
                       });
+                      setModalTab('general');
+                      setSaveFeedback(null);
                       setIsProductModalOpen(true);
                     }}
                     className="bg-black hover:bg-gray-800 text-white font-black text-xs uppercase px-4 py-2.5 rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm"
@@ -1606,6 +1653,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
                                 <button
                                   onClick={() => {
                                     setEditingProduct(p);
+                                    setModalTab('general');
+                                    setSaveFeedback(null);
                                     setIsProductModalOpen(true);
                                   }}
                                   className="p-1.5 text-gray-500 hover:text-black rounded-lg hover:bg-gray-100 transition-colors"
@@ -1997,492 +2046,916 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({ onBackToStore })
       {/* ========================================================================= */}
       {isProductModalOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
-          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-2xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl text-gray-900 my-auto sm:my-8 animate-in fade-in zoom-in-95 duration-200">
+          <div className="bg-white border border-gray-200 rounded-2xl w-full max-w-3xl max-h-[94vh] flex flex-col overflow-hidden shadow-2xl text-gray-900 my-auto sm:my-6 animate-in fade-in zoom-in-95 duration-200">
             
+            {/* Modal Header */}
             <div className="p-4 sm:p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
-              <h3 className="text-sm font-black uppercase text-gray-900 tracking-wider">
-                {editingProduct?.id ? 'Editar Producto' : 'Crear Nuevo Producto en Catálogo'}
-              </h3>
+              <div>
+                <h3 className="text-sm font-black uppercase text-gray-900 tracking-wider">
+                  {editingProduct?.id ? 'Editar Producto' : 'Crear Nuevo Producto en Catálogo'}
+                </h3>
+                <p className="text-[11px] text-gray-500 font-medium mt-0.5">
+                  Completa los datos comerciales, ficha técnica, compatibilidad y logística del repuesto.
+                </p>
+              </div>
               <button
+                type="button"
                 onClick={() => setIsProductModalOpen(false)}
-                className="p-1.5 text-gray-400 hover:text-black rounded-full hover:bg-gray-100 transition-colors"
+                className="p-1.5 text-gray-400 hover:text-black rounded-xl hover:bg-gray-100 transition-colors shrink-0"
                 title="Cerrar"
               >
                 ✕
               </button>
             </div>
 
-            <form onSubmit={handleSaveProductSubmit} className="p-3.5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
-              
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                <div className="sm:col-span-2">
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Nombre del Producto *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingProduct?.name || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    SKU Único *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={editingProduct?.sku || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 font-mono font-bold focus:outline-none focus:border-black focus:bg-white"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Normal (COP)">
-                    Precio Normal *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={editingProduct?.price || 0}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-black"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Por Mayor (COP)">
-                    Precio Mayorista
-                  </label>
-                  <input
-                    type="number"
-                    value={editingProduct?.wholesale_price || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, wholesale_price: Number(e.target.value) || null })}
-                    placeholder="Mayorista"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Oferta (COP)">
-                    Precio Oferta
-                  </label>
-                  <input
-                    type="number"
-                    value={editingProduct?.discount_price || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, discount_price: Number(e.target.value) || null })}
-                    placeholder="Opcional"
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1 truncate" title="Stock (Unidades)">
-                    Stock (Unid) *
-                  </label>
-                  <input
-                    type="number"
-                    required
-                    value={editingProduct?.stock_qty || 0}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, stock_qty: Number(e.target.value) })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Categoría *
-                  </label>
-                  <select
-                    value={editingProduct?.category || 'Cascos'}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
-                  >
-                    <option value="Cascos">Cascos</option>
-                    <option value="Accesorios">Accesorios</option>
-                    <option value="Repuestos">Repuestos</option>
-                    <option value="Llantas">Llantas</option>
-                    <option value="Baterías">Baterías</option>
-                    <option value="Tanques">Tanques</option>
-                    <option value="Farolas">Farolas</option>
-                    <option value="Defensas">Defensas</option>
-                    <option value="Espejos">Espejos</option>
-                    <option value="Carenajes">Carenajes</option>
-                    <option value="Frenos">Frenos</option>
-                    <option value="Mantenimiento">Mantenimiento</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Marca / Fabricante
-                  </label>
-                  <input
-                    type="text"
-                    value={editingProduct?.brand || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, brand: e.target.value })}
-                    placeholder="Duvox, Growsun, MPR..."
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-gray-700 font-bold mb-1">
-                    Estado en Tienda
-                  </label>
-                  <select
-                    value={editingProduct?.status_text || 'Disponible'}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, status_text: e.target.value })}
-                    className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
-                  >
-                    <option value="Disponible">Disponible</option>
-                    <option value="Por agotarse">Por agotarse</option>
-                    <option value="Bajo pedido">Bajo pedido</option>
-                  </select>
-                </div>
-              </div>
-
-              {/* SECCIÓN 1: FOTOS DEL PRODUCTO (SUPABASE STORAGE & GALERÍA) */}
-              <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div>
-                    <span className="text-gray-900 font-bold flex items-center gap-2">
-                      <ImageIcon className="w-4 h-4 text-black shrink-0" /> Fotografías del Producto ({editingProduct?.images?.length || 0})
-                    </span>
-                    <span className="text-[10px] text-gray-500 block">
-                      Sube una o varias fotos. Organiza el orden: la <strong>Foto #1</strong> es la portada.
-                    </span>
-                  </div>
-
-                  <label className="cursor-pointer bg-black hover:bg-gray-800 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-xs shrink-0 w-full sm:w-auto">
-                    <Upload className="w-3.5 h-3.5 text-lime" />
-                    <span>{photoUploadProgress || (modalUploading === 'photo' ? 'Subiendo...' : 'Subir Fotos (Múltiples)')}</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      multiple
-                      onChange={handleModalPhotosUpload}
-                      className="hidden"
-                      disabled={modalUploading !== null}
-                    />
-                  </label>
-                </div>
-
-                {/* Input manual URL foto */}
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    placeholder="O pegar URL de imagen directa (https://...)"
-                    value={newPhotoUrl}
-                    onChange={(e) => setNewPhotoUrl(e.target.value)}
-                    className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
-                  />
+            {/* Modal Section Tabs */}
+            <div className="bg-gray-50 border-b border-gray-200 px-3.5 sm:px-6 py-2.5 flex items-center gap-1.5 overflow-x-auto scrollbar-none shrink-0">
+              {[
+                { id: 'general', label: '1. General & Fotos', hasData: Boolean(editingProduct?.name) },
+                {
+                  id: 'technical',
+                  label: '2. Detalles Técnicos',
+                  hasData: Boolean(
+                    editingProduct?.dimensions?.tech_title ||
+                      editingProduct?.dimensions?.tech_description ||
+                      editingProduct?.dimensions?.spec_card_title ||
+                      (editingProduct?.dimensions?.tech_features || []).some((f) => f?.trim())
+                  ),
+                },
+                {
+                  id: 'compatibility',
+                  label: '3. Compatibilidad Motos',
+                  hasData: Boolean(
+                    editingProduct?.dimensions?.compat_models ||
+                      editingProduct?.dimensions?.compat_displacement ||
+                      editingProduct?.dimensions?.compat_position ||
+                      editingProduct?.dimensions?.compat_mounting ||
+                      editingProduct?.dimensions?.compat_description
+                  ),
+                },
+                {
+                  id: 'logistics',
+                  label: '4. Logística & Garantía',
+                  hasData: Boolean(
+                    editingProduct?.length_mm ||
+                      editingProduct?.gross_weight_kg ||
+                      editingProduct?.package_details ||
+                      editingProduct?.warranty ||
+                      editingProduct?.shipping_returns_info
+                  ),
+                },
+              ].map((tab) => {
+                const active = modalTab === tab.id;
+                return (
                   <button
+                    key={tab.id}
                     type="button"
-                    onClick={() => {
-                      if (!newPhotoUrl.trim()) return;
-                      const currentImages = editingProduct?.images || [];
-                      setEditingProduct({
-                        ...editingProduct,
-                        images: [...currentImages, newPhotoUrl.trim()],
-                      });
-                      setNewPhotoUrl('');
-                    }}
-                    className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3.5 py-2 rounded-lg font-bold text-xs transition-colors shrink-0 w-full sm:w-auto"
+                    onClick={() => setModalTab(tab.id as any)}
+                    className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap shrink-0 flex items-center gap-1.5 ${
+                      active
+                        ? 'bg-black text-white shadow-xs'
+                        : 'bg-white text-gray-600 border border-gray-200 hover:border-gray-300 hover:text-black'
+                    }`}
                   >
-                    Añadir URL
+                    <span>{tab.label}</span>
+                    {tab.hasData && (
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${
+                          active ? 'bg-lime' : 'bg-emerald-500'
+                        }`}
+                      />
+                    )}
                   </button>
-                </div>
+                );
+              })}
+            </div>
 
-                {/* Lista interactiva de fotos organizables */}
-                <div className="space-y-2 pt-1">
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
-                    {(editingProduct?.images || []).map((imgUrl, idx) => {
-                      const isCover = idx === 0;
-                      return (
-                        <div
-                          key={idx}
-                          draggable
-                          onDragStart={() => handleDragStart(idx)}
-                          onDragOver={handleDragOver}
-                          onDrop={() => handleDrop(idx)}
-                          className={`relative group bg-white rounded-xl p-2 border transition-all cursor-move flex flex-col justify-between shadow-xs ${
-                            isCover
-                              ? 'border-lime ring-2 ring-lime/30 bg-lime/5'
-                              : 'border-gray-200 hover:border-gray-400'
-                          }`}
-                          title="Arrastra para cambiar el orden de las fotos"
+            <form onSubmit={handleSaveProductSubmit} className="flex flex-col flex-1 min-h-0">
+              {/* Scrollable Tab Content */}
+              <div className="p-3.5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
+                
+                {/* ========================================================= */}
+                {/* TAB 1: GENERAL & MULTIMEDIA */}
+                {/* ========================================================= */}
+                {modalTab === 'general' && (
+                  <>
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                      <div className="sm:col-span-2">
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Nombre del Producto *
+                        </label>
+                        <input
+                          type="text"
+                          value={editingProduct?.name || ''}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, name: e.target.value })}
+                          placeholder="Ej: Disco de Freno Delantero Wave Racing"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          SKU Único *
+                        </label>
+                        <input
+                          type="text"
+                          value={editingProduct?.sku || ''}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, sku: e.target.value })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 font-mono font-bold focus:outline-none focus:border-black focus:bg-white"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Normal (COP)">
+                          Precio Normal *
+                        </label>
+                        <input
+                          type="number"
+                          value={editingProduct?.price || 0}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-black"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Por Mayor (COP)">
+                          Precio Mayorista
+                        </label>
+                        <input
+                          type="number"
+                          value={editingProduct?.wholesale_price || ''}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, wholesale_price: Number(e.target.value) || null })}
+                          placeholder="Mayorista"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1 truncate" title="Precio Oferta (COP)">
+                          Precio Oferta
+                        </label>
+                        <input
+                          type="number"
+                          value={editingProduct?.discount_price || ''}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, discount_price: Number(e.target.value) || null })}
+                          placeholder="Opcional"
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1 truncate" title="Stock (Unidades)">
+                          Stock (Unid) *
+                        </label>
+                        <input
+                          type="number"
+                          value={editingProduct?.stock_qty || 0}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, stock_qty: Number(e.target.value) })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 sm:px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-bold"
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Categoría *
+                        </label>
+                        <select
+                          value={editingProduct?.category || 'Cascos'}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, category: e.target.value })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
                         >
-                          {/* Top Badges */}
-                          <div className="flex items-center justify-between mb-1.5 z-10">
-                            {isCover ? (
-                              <span className="bg-lime text-black font-black text-[9px] px-1.5 py-0.5 rounded shadow-xs flex items-center gap-1 uppercase">
-                                <Star className="w-2.5 h-2.5 fill-black" /> Portada
-                              </span>
-                            ) : (
-                              <span className="bg-gray-100 text-gray-600 font-mono font-bold text-[10px] px-1.5 py-0.5 rounded border border-gray-200">
-                                #{idx + 1}
-                              </span>
-                            )}
+                          <option value="Cascos">Cascos</option>
+                          <option value="Accesorios">Accesorios</option>
+                          <option value="Repuestos">Repuestos</option>
+                          <option value="Llantas">Llantas</option>
+                          <option value="Baterías">Baterías</option>
+                          <option value="Tanques">Tanques</option>
+                          <option value="Farolas">Farolas</option>
+                          <option value="Defensas">Defensas</option>
+                          <option value="Espejos">Espejos</option>
+                          <option value="Carenajes">Carenajes</option>
+                          <option value="Frenos">Frenos</option>
+                          <option value="Mantenimiento">Mantenimiento</option>
+                        </select>
+                      </div>
 
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Marca / Fabricante
+                        </label>
+                        <input
+                          type="text"
+                          value={editingProduct?.brand || ''}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, brand: e.target.value })}
+                          placeholder="Duvox, Growsun, MPR..."
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Estado en Tienda
+                        </label>
+                        <select
+                          value={editingProduct?.status_text || 'Disponible'}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, status_text: e.target.value })}
+                          className="w-full bg-gray-50 border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
+                        >
+                          <option value="Disponible">Disponible</option>
+                          <option value="Por agotarse">Por agotarse</option>
+                          <option value="Bajo pedido">Bajo pedido</option>
+                        </select>
+                      </div>
+                    </div>
+
+                    {/* SECCIÓN 1: FOTOS DEL PRODUCTO (SUPABASE STORAGE & GALERÍA) */}
+                    <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div>
+                          <span className="text-gray-900 font-bold flex items-center gap-2">
+                            <ImageIcon className="w-4 h-4 text-black shrink-0" /> Fotografías del Producto ({editingProduct?.images?.length || 0})
+                          </span>
+                          <span className="text-[10px] text-gray-500 block">
+                            Sube una o varias fotos. Organiza el orden: la <strong>Foto #1</strong> es la portada.
+                          </span>
+                        </div>
+
+                        <label className="cursor-pointer bg-black hover:bg-gray-800 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-xs shrink-0 w-full sm:w-auto">
+                          <Upload className="w-3.5 h-3.5 text-lime" />
+                          <span>{photoUploadProgress || (modalUploading === 'photo' ? 'Subiendo...' : 'Subir Fotos (Múltiples)')}</span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            multiple
+                            onChange={handleModalPhotosUpload}
+                            className="hidden"
+                            disabled={modalUploading !== null}
+                          />
+                        </label>
+                      </div>
+
+                      {/* Input manual URL foto */}
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          placeholder="O pegar URL de imagen directa (https://...)"
+                          value={newPhotoUrl}
+                          onChange={(e) => setNewPhotoUrl(e.target.value)}
+                          className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!newPhotoUrl.trim()) return;
+                            const currentImages = editingProduct?.images || [];
+                            setEditingProduct({
+                              ...editingProduct,
+                              images: [...currentImages, newPhotoUrl.trim()],
+                            });
+                            setNewPhotoUrl('');
+                          }}
+                          className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3.5 py-2 rounded-lg font-bold text-xs transition-colors shrink-0 w-full sm:w-auto"
+                        >
+                          Añadir URL
+                        </button>
+                      </div>
+
+                      {/* Lista interactiva de fotos organizables */}
+                      <div className="space-y-2 pt-1">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3">
+                          {(editingProduct?.images || []).map((imgUrl, idx) => {
+                            const isCover = idx === 0;
+                            return (
+                              <div
+                                key={idx}
+                                draggable
+                                onDragStart={() => handleDragStart(idx)}
+                                onDragOver={handleDragOver}
+                                onDrop={() => handleDrop(idx)}
+                                className={`relative group bg-white rounded-xl p-2 border transition-all cursor-move flex flex-col justify-between shadow-xs ${
+                                  isCover
+                                    ? 'border-lime ring-2 ring-lime/30 bg-lime/5'
+                                    : 'border-gray-200 hover:border-gray-400'
+                                }`}
+                                title="Arrastra para cambiar el orden de las fotos"
+                              >
+                                <div className="flex items-center justify-between mb-1.5 z-10">
+                                  {isCover ? (
+                                    <span className="bg-lime text-black font-black text-[9px] px-1.5 py-0.5 rounded shadow-xs flex items-center gap-1 uppercase">
+                                      <Star className="w-2.5 h-2.5 fill-black" /> Portada
+                                    </span>
+                                  ) : (
+                                    <span className="bg-gray-100 text-gray-600 font-mono font-bold text-[10px] px-1.5 py-0.5 rounded border border-gray-200">
+                                      #{idx + 1}
+                                    </span>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      const updated = (editingProduct?.images || []).filter((_, i) => i !== idx);
+                                      setEditingProduct({ ...editingProduct, images: updated });
+                                    }}
+                                    className="w-5 h-5 bg-red-100 hover:bg-red-500 text-red-600 hover:text-white rounded-full flex items-center justify-center text-[10px] transition-colors"
+                                    title="Eliminar foto"
+                                  >
+                                    ✕
+                                  </button>
+                                </div>
+
+                                <div className="w-full h-24 flex items-center justify-center p-1 bg-gray-50 rounded-lg overflow-hidden mb-2">
+                                  <img
+                                    src={imgUrl}
+                                    alt={`Foto ${idx + 1}`}
+                                    className="max-h-full max-w-full object-contain"
+                                  />
+                                </div>
+
+                                <div className="flex items-center justify-between gap-1 pt-1 border-t border-gray-100">
+                                  <button
+                                    type="button"
+                                    disabled={idx === 0}
+                                    onClick={() => handleMovePhoto(idx, idx - 1)}
+                                    className="p-1 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-gray-100 text-gray-700 transition-colors"
+                                    title="Mover hacia la izquierda"
+                                  >
+                                    <ChevronLeft className="w-3.5 h-3.5" />
+                                  </button>
+
+                                  {!isCover && (
+                                    <button
+                                      type="button"
+                                      onClick={() => handleSetCoverPhoto(idx)}
+                                      className="flex-1 text-[9px] font-extrabold uppercase py-0.5 px-1 rounded bg-gray-100 hover:bg-lime hover:text-black text-gray-700 transition-colors flex items-center justify-center gap-1"
+                                      title="Fijar como portada principal"
+                                    >
+                                      <Star className="w-2.5 h-2.5" /> Portada
+                                    </button>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    disabled={idx === (editingProduct?.images?.length || 0) - 1}
+                                    onClick={() => handleMovePhoto(idx, idx + 1)}
+                                    className="p-1 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-gray-100 text-gray-700 transition-colors"
+                                    title="Mover hacia la derecha"
+                                  >
+                                    <ChevronRight className="w-3.5 h-3.5" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+
+                        {(!editingProduct?.images || editingProduct.images.length === 0) ? (
+                          <div className="text-center py-4 bg-white rounded-lg border border-dashed border-gray-200 text-gray-400 text-[11px]">
+                            No hay fotos asignadas aún. Sube fotos desde tu equipo o añade una URL.
+                          </div>
+                        ) : (
+                          <p className="text-[10px] text-gray-500 font-medium">
+                            💡 <strong>Organización:</strong> Usa las flechas (← / →) o el botón "Portada" para ordenar las fotos. La primera foto (#1) será la que se verá en la tienda.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* SECCIÓN 2: VIDEOS DEL PRODUCTO (SUPABASE STORAGE) */}
+                    <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <span className="text-gray-900 font-bold flex items-center gap-2">
+                          <Video className="w-4 h-4 text-purple-600 shrink-0" /> Videos del Producto (Supabase Storage)
+                        </span>
+
+                        <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-xs shrink-0 w-full sm:w-auto">
+                          <Upload className="w-3.5 h-3.5 text-white" />
+                          <span>{modalUploading === 'video' ? 'Subiendo...' : 'Subir Video'}</span>
+                          <input
+                            type="file"
+                            accept="video/*"
+                            onChange={handleModalVideoUpload}
+                            className="hidden"
+                            disabled={modalUploading !== null}
+                          />
+                        </label>
+                      </div>
+
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <input
+                          type="text"
+                          placeholder="O pegar URL de video (https://... mp4, webm o link directo)"
+                          value={newVideoUrl}
+                          onChange={(e) => setNewVideoUrl(e.target.value)}
+                          className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (!newVideoUrl.trim()) return;
+                            const currentVideos = editingProduct?.videos || [];
+                            setEditingProduct({
+                              ...editingProduct,
+                              videos: [...currentVideos, newVideoUrl.trim()],
+                            });
+                            setNewVideoUrl('');
+                          }}
+                          className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3.5 py-2 rounded-lg font-bold text-xs transition-colors shrink-0 w-full sm:w-auto"
+                        >
+                          Añadir URL
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap gap-2.5 pt-1">
+                        {(editingProduct?.videos || []).map((videoUrl, idx) => (
+                          <div
+                            key={idx}
+                            className="relative group w-24 h-16 bg-black rounded-xl border border-purple-300 overflow-hidden flex items-center justify-center shadow-xs"
+                          >
+                            <video src={videoUrl} className="w-full h-full object-cover opacity-80" />
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                              <Play className="w-4 h-4 text-white fill-white/80" />
+                            </div>
                             <button
                               type="button"
                               onClick={() => {
-                                const updated = (editingProduct?.images || []).filter((_, i) => i !== idx);
-                                setEditingProduct({ ...editingProduct, images: updated });
+                                const updated = (editingProduct?.videos || []).filter((_, i) => i !== idx);
+                                setEditingProduct({ ...editingProduct, videos: updated });
                               }}
-                              className="w-5 h-5 bg-red-100 hover:bg-red-500 text-red-600 hover:text-white rounded-full flex items-center justify-center text-[10px] transition-colors"
-                              title="Eliminar foto"
+                              className="absolute top-0.5 right-0.5 w-4 h-4 bg-red-600 hover:bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] opacity-90 group-hover:opacity-100 transition-opacity z-10"
+                              title="Eliminar video"
                             >
                               ✕
                             </button>
                           </div>
-
-                          {/* Image preview */}
-                          <div className="w-full h-24 flex items-center justify-center p-1 bg-gray-50 rounded-lg overflow-hidden mb-2">
-                            <img
-                              src={imgUrl}
-                              alt={`Foto ${idx + 1}`}
-                              className="max-h-full max-w-full object-contain"
-                            />
-                          </div>
-
-                          {/* Reordering Controls */}
-                          <div className="flex items-center justify-between gap-1 pt-1 border-t border-gray-100">
-                            <button
-                              type="button"
-                              disabled={idx === 0}
-                              onClick={() => handleMovePhoto(idx, idx - 1)}
-                              className="p-1 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-gray-100 text-gray-700 transition-colors"
-                              title="Mover hacia la izquierda"
-                            >
-                              <ChevronLeft className="w-3.5 h-3.5" />
-                            </button>
-
-                            {!isCover && (
-                              <button
-                                type="button"
-                                onClick={() => handleSetCoverPhoto(idx)}
-                                className="flex-1 text-[9px] font-extrabold uppercase py-0.5 px-1 rounded bg-gray-100 hover:bg-lime hover:text-black text-gray-700 transition-colors flex items-center justify-center gap-1"
-                                title="Fijar como portada principal"
-                              >
-                                <Star className="w-2.5 h-2.5" /> Portada
-                              </button>
-                            )}
-
-                            <button
-                              type="button"
-                              disabled={idx === (editingProduct?.images?.length || 0) - 1}
-                              onClick={() => handleMovePhoto(idx, idx + 1)}
-                              className="p-1 rounded bg-gray-100 hover:bg-gray-200 disabled:opacity-30 disabled:hover:bg-gray-100 text-gray-700 transition-colors"
-                              title="Mover hacia la derecha"
-                            >
-                              <ChevronRight className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {(!editingProduct?.images || editingProduct.images.length === 0) ? (
-                    <div className="text-center py-4 bg-white rounded-lg border border-dashed border-gray-200 text-gray-400 text-[11px]">
-                      No hay fotos asignadas aún. Sube fotos desde tu equipo o añade una URL.
+                        ))}
+                        {(!editingProduct?.videos || editingProduct.videos.length === 0) && (
+                          <span className="text-[11px] text-gray-400 italic">No hay videos asignados aún (opcional)</span>
+                        )}
+                      </div>
                     </div>
-                  ) : (
-                    <p className="text-[10px] text-gray-500 font-medium">
-                      💡 <strong>Organización:</strong> Usa las flechas (← / →) o el botón "Portada" para ordenar las fotos. La primera foto (#1) será la que se verá en la tienda.
-                    </p>
-                  )}
-                </div>
+
+                    <div>
+                      <label className="block text-gray-700 font-bold mb-1">
+                        Descripción Comercial Principal
+                      </label>
+                      <textarea
+                        rows={3}
+                        placeholder="Descripción corta que aparece junto al precio y botón de compra..."
+                        value={editingProduct?.description || ''}
+                        onChange={(e) => setEditingProduct({ ...editingProduct, description: e.target.value })}
+                        className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
+                      />
+                    </div>
+                  </>
+                )}
+
+                {/* ========================================================= */}
+                {/* TAB 2: DETALLES TÉCNICOS (FICHA TÉCNICA + TARJETA NEGRA) */}
+                {/* ========================================================= */}
+                {modalTab === 'technical' && (
+                  <div className="space-y-4">
+                    <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                      <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+                        <Wrench className="w-4 h-4 text-black shrink-0" />
+                        <div>
+                          <span className="text-gray-900 font-black uppercase text-xs block">
+                            Sección Principal — Detalles Técnicos
+                          </span>
+                          <span className="text-[10px] text-gray-500">
+                            Esta información aparece en la pestaña "DETALLES TÉCNICOS" de la tienda.
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Título Técnico
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Ej: Ingeniería de Alto Rendimiento para Motos"
+                          value={editingProduct?.dimensions?.tech_title || ''}
+                          onChange={(e) => updateEditingTechSpec('tech_title', e.target.value)}
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-bold"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Descripción Técnica Detallada
+                        </label>
+                        <textarea
+                          rows={3}
+                          placeholder="Ej: Fabricado en acero de alto carbono con tratamiento anticorrosivo y calce directo OEM..."
+                          value={editingProduct?.dimensions?.tech_description || ''}
+                          onChange={(e) => updateEditingTechSpec('tech_description', e.target.value)}
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1.5">
+                          Características Clave (hasta 4 puntos destacados)
+                        </label>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {[
+                            { idx: 0, icon: Wrench, placeholder: 'Ej: Corte de precisión CNC / Calce directo' },
+                            { idx: 1, icon: Layers, placeholder: 'Ej: Acero inoxidable 420 / Plástico ABS virgen' },
+                            { idx: 2, icon: Award, placeholder: 'Ej: Pintura electrostática resistente a rayos UV' },
+                            { idx: 3, icon: ShieldCheck, placeholder: 'Ej: Alta durabilidad y resistencia a impactos' },
+                          ].map((item) => {
+                            const IconComp = item.icon;
+                            const features = getTechFeaturesArray();
+                            return (
+                              <div key={item.idx} className="relative flex items-center">
+                                <IconComp className="w-3.5 h-3.5 text-gray-400 absolute left-3 pointer-events-none" />
+                                <input
+                                  type="text"
+                                  placeholder={item.placeholder}
+                                  value={features[item.idx]}
+                                  onChange={(e) => updateTechFeatureAt(item.idx, e.target.value)}
+                                  className="w-full bg-white border border-gray-200 rounded-lg pl-8 pr-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Tarjeta Negra Destacada (MPR TECH SPEC) */}
+                    <div className="p-4 bg-gradient-to-br from-neutral-900 to-black text-white rounded-2xl border border-neutral-800 space-y-3 shadow-md">
+                      <div className="flex items-center justify-between border-b border-neutral-800 pb-2.5">
+                        <div>
+                          <span className="text-[10px] font-black uppercase tracking-widest text-lime block">
+                            Vista Previa Editable — Tarjeta Negra
+                          </span>
+                          <span className="text-xs text-gray-300 font-medium">
+                            Bloque destacado a la derecha de los detalles técnicos
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-lime mb-1">
+                            Etiqueta Superior (Badge)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="MPR TECH SPEC"
+                            value={editingProduct?.dimensions?.spec_card_badge || ''}
+                            onChange={(e) => updateEditingTechSpec('spec_card_badge', e.target.value)}
+                            className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-lime font-bold uppercase"
+                          />
+                        </div>
+
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                            Título Destacado
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Ej: CONTROL & SEGURIDAD TOTAL"
+                            value={editingProduct?.dimensions?.spec_card_title || ''}
+                            onChange={(e) => updateEditingTechSpec('spec_card_title', e.target.value)}
+                            className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-lime font-black uppercase"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-300 mb-1">
+                          Texto Descriptivo de la Tarjeta
+                        </label>
+                        <textarea
+                          rows={2}
+                          placeholder="Ej: Geometría optimizada para máxima refrigeración y desempeño continuo bajo exigencia..."
+                          value={editingProduct?.dimensions?.spec_card_description || ''}
+                          onChange={(e) => updateEditingTechSpec('spec_card_description', e.target.value)}
+                          className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-white placeholder-neutral-500 focus:outline-none focus:border-lime font-medium"
+                        />
+                      </div>
+
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-neutral-800">
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-gray-400 mb-1">
+                            Dato Clave — Etiqueta
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Ej: Tolerancia de alabeo / Certificación:"
+                            value={editingProduct?.dimensions?.spec_metric_label || ''}
+                            onChange={(e) => updateEditingTechSpec('spec_metric_label', e.target.value)}
+                            className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-gray-200 placeholder-neutral-500 focus:outline-none focus:border-lime font-medium"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[10px] font-bold uppercase tracking-wider text-lime mb-1">
+                            Dato Clave — Valor (Verde Lima)
+                          </label>
+                          <input
+                            type="text"
+                            placeholder="Ej: < 0.05 mm / DOT - ECE 22.06"
+                            value={editingProduct?.dimensions?.spec_metric_value || ''}
+                            onChange={(e) => updateEditingTechSpec('spec_metric_value', e.target.value)}
+                            className="w-full bg-neutral-900 border border-neutral-700 rounded-lg px-3 py-2 text-lime font-mono font-bold placeholder-neutral-500 focus:outline-none focus:border-lime"
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ========================================================= */}
+                {/* TAB 3: COMPATIBILIDAD DE MOTOS */}
+                {/* ========================================================= */}
+                {modalTab === 'compatibility' && (
+                  <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3.5">
+                    <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+                      <Compass className="w-4 h-4 text-black shrink-0" />
+                      <div>
+                        <span className="text-gray-900 font-black uppercase text-xs block">
+                          Compatibilidad de Motos y Montaje
+                        </span>
+                        <span className="text-[10px] text-gray-500">
+                          Indica para qué motos, cilindrajes y posiciones sirve este repuesto.
+                        </span>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-gray-700 font-bold mb-1">
+                        Modelos de Moto Compatibles
+                      </label>
+                      <input
+                        type="text"
+                        placeholder="Ej: Yamaha NMAX V1, V2 y V3 / Bajaj Boxer CT 100 / Pulsar 180 y 220"
+                        value={editingProduct?.dimensions?.compat_models || ''}
+                        onChange={(e) => updateEditingTechSpec('compat_models', e.target.value)}
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-bold"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-gray-700 font-bold mb-1">
+                        Guía / Notas de Instalación y Compatibilidad
+                      </label>
+                      <textarea
+                        rows={3}
+                        placeholder="Ej: Calce directo OEM sin modificaciones. Verificar año y referencia antes de instalar..."
+                        value={editingProduct?.dimensions?.compat_description || ''}
+                        onChange={(e) => updateEditingTechSpec('compat_description', e.target.value)}
+                        className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                      />
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Cilindrada Recomendada
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Ej: 100cc — 250cc"
+                          value={editingProduct?.dimensions?.compat_displacement || ''}
+                          onChange={(e) => updateEditingTechSpec('compat_displacement', e.target.value)}
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Posición de Montaje
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Ej: Delantero / Trasero / Lateral"
+                          value={editingProduct?.dimensions?.compat_position || ''}
+                          onChange={(e) => updateEditingTechSpec('compat_position', e.target.value)}
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Tipo de Anclaje
+                        </label>
+                        <input
+                          type="text"
+                          placeholder="Ej: Tornillería directa OEM"
+                          value={editingProduct?.dimensions?.compat_mounting || ''}
+                          onChange={(e) => updateEditingTechSpec('compat_mounting', e.target.value)}
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* ========================================================= */}
+                {/* TAB 4: DIMENSIONES, LOGÍSTICA, ENVÍOS & GARANTÍA */}
+                {/* ========================================================= */}
+                {modalTab === 'logistics' && (
+                  <div className="space-y-4">
+                    {/* Logistics / Packing Specs */}
+                    <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                      <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+                        <Box className="w-4 h-4 text-black shrink-0" />
+                        <span className="text-gray-900 font-black uppercase text-xs">
+                          Dimensiones de Caja, Peso & Empaque
+                        </span>
+                      </div>
+
+                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-3">
+                        <div>
+                          <label className="block text-[11px] text-gray-600 font-bold mb-1">Largo (mm)</label>
+                          <input
+                            type="number"
+                            placeholder="Ej: 380"
+                            value={editingProduct?.length_mm || ''}
+                            onChange={(e) =>
+                              setEditingProduct({
+                                ...editingProduct,
+                                length_mm: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-gray-600 font-bold mb-1">Ancho (mm)</label>
+                          <input
+                            type="number"
+                            placeholder="Ej: 290"
+                            value={editingProduct?.width_mm || ''}
+                            onChange={(e) =>
+                              setEditingProduct({
+                                ...editingProduct,
+                                width_mm: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-gray-600 font-bold mb-1">Alto (mm)</label>
+                          <input
+                            type="number"
+                            placeholder="Ej: 280"
+                            value={editingProduct?.height_mm || ''}
+                            onChange={(e) =>
+                              setEditingProduct({
+                                ...editingProduct,
+                                height_mm: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-gray-600 font-bold mb-1">Peso Bruto (kg)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            placeholder="Ej: 2.35"
+                            value={editingProduct?.gross_weight_kg || ''}
+                            onChange={(e) =>
+                              setEditingProduct({
+                                ...editingProduct,
+                                gross_weight_kg: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div>
+                          <label className="block text-[11px] text-gray-600 font-bold mb-1">Peso Neto (kg)</label>
+                          <input
+                            type="number"
+                            step="0.01"
+                            placeholder="Ej: 1.80"
+                            value={editingProduct?.net_weight_kg || ''}
+                            onChange={(e) =>
+                              setEditingProduct({
+                                ...editingProduct,
+                                net_weight_kg: e.target.value ? Number(e.target.value) : null,
+                              })
+                            }
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium focus:outline-none focus:border-black"
+                          />
+                        </div>
+                        <div className="col-span-2 sm:col-span-3">
+                          <label className="block text-[11px] text-gray-600 font-bold mb-1">Detalles de Empaque</label>
+                          <input
+                            type="text"
+                            placeholder="Ej: Caja individual reforzada con espuma anti-impacto"
+                            value={editingProduct?.package_details || ''}
+                            onChange={(e) => setEditingProduct({ ...editingProduct, package_details: e.target.value })}
+                            className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium focus:outline-none focus:border-black"
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Shipping & Warranty */}
+                    <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
+                      <div className="flex items-center gap-2 border-b border-gray-200 pb-2.5">
+                        <Truck className="w-4 h-4 text-black shrink-0" />
+                        <div>
+                          <span className="text-gray-900 font-black uppercase text-xs block">
+                            Envíos & Garantía (Personalizable)
+                          </span>
+                          <span className="text-[10px] text-gray-500">
+                            Si dejas estos campos vacíos, se mostrarán las políticas estándar de MPR Colombia.
+                          </span>
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Tiempos de Entrega y Condiciones de Envío
+                        </label>
+                        <textarea
+                          rows={3}
+                          placeholder="Ej: Ciudades principales 1 a 3 días hábiles. Despacho asegurado por Servientrega o Coordinadora..."
+                          value={editingProduct?.shipping_returns_info || ''}
+                          onChange={(e) =>
+                            setEditingProduct({ ...editingProduct, shipping_returns_info: e.target.value })
+                          }
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                        />
+                      </div>
+
+                      <div>
+                        <label className="block text-gray-700 font-bold mb-1">
+                          Garantía del Producto
+                        </label>
+                        <textarea
+                          rows={3}
+                          placeholder="Ej: Garantía de 30 días contra defectos de fabricación. Asesoría técnica directa..."
+                          value={editingProduct?.warranty || ''}
+                          onChange={(e) => setEditingProduct({ ...editingProduct, warranty: e.target.value })}
+                          className="w-full bg-white border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black font-medium"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
               </div>
 
-              {/* SECCIÓN 2: VIDEOS DEL PRODUCTO (SUPABASE STORAGE) */}
-              <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <span className="text-gray-900 font-bold flex items-center gap-2">
-                    <Video className="w-4 h-4 text-purple-600 shrink-0" /> Videos del Producto (Supabase Storage)
-                  </span>
+              {/* Sticky Footer with Feedback Alert + Save Buttons */}
+              <div className="p-3.5 sm:px-6 sm:py-4 border-t border-gray-200 bg-white space-y-3 shrink-0">
+                {saveFeedback && (
+                  <div
+                    className={`p-3 rounded-xl border flex items-center gap-2.5 text-xs font-bold break-words ${
+                      saveFeedback.type === 'success'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : 'bg-red-50 text-red-800 border-red-200'
+                    }`}
+                  >
+                    {saveFeedback.type === 'success' ? (
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                    ) : (
+                      <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+                    )}
+                    <span className="flex-1">{saveFeedback.message}</span>
+                  </div>
+                )}
 
-                  <label className="cursor-pointer bg-purple-600 hover:bg-purple-700 text-white font-extrabold text-[11px] uppercase px-3.5 py-2 rounded-lg transition-all flex items-center justify-center gap-1.5 shadow-xs shrink-0 w-full sm:w-auto">
-                    <Upload className="w-3.5 h-3.5 text-white" />
-                    <span>{modalUploading === 'video' ? 'Subiendo...' : 'Subir Video'}</span>
-                    <input
-                      type="file"
-                      accept="video/*"
-                      onChange={handleModalVideoUpload}
-                      className="hidden"
-                      disabled={modalUploading !== null}
-                    />
-                  </label>
-                </div>
-
-                {/* Input manual URL video */}
-                <div className="flex flex-col sm:flex-row gap-2">
-                  <input
-                    type="text"
-                    placeholder="O pegar URL de video (https://... mp4, webm o link directo)"
-                    value={newVideoUrl}
-                    onChange={(e) => setNewVideoUrl(e.target.value)}
-                    className="flex-1 bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-xs text-gray-900 placeholder-gray-400 focus:outline-none focus:border-black"
-                  />
+                <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3">
                   <button
                     type="button"
+                    disabled={isSaving}
                     onClick={() => {
-                      if (!newVideoUrl.trim()) return;
-                      const currentVideos = editingProduct?.videos || [];
-                      setEditingProduct({
-                        ...editingProduct,
-                        videos: [...currentVideos, newVideoUrl.trim()],
-                      });
-                      setNewVideoUrl('');
+                      setIsProductModalOpen(false);
+                      setSaveFeedback(null);
                     }}
-                    className="bg-gray-200 hover:bg-gray-300 text-gray-900 px-3.5 py-2 rounded-lg font-bold text-xs transition-colors shrink-0 w-full sm:w-auto"
+                    className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold transition-colors disabled:opacity-50 text-center text-xs"
                   >
-                    Añadir URL
+                    Cancelar
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSaving}
+                    className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl bg-black hover:bg-gray-800 text-white font-black uppercase tracking-wider shadow-sm transition-colors flex items-center gap-2 disabled:opacity-60 text-xs"
+                  >
+                    {isSaving ? (
+                      <>
+                        <Loader2 className="w-4 h-4 text-lime animate-spin" />
+                        <span>Guardando en Catálogo...</span>
+                      </>
+                    ) : (
+                      <span>Guardar en Catálogo</span>
+                    )}
                   </button>
                 </div>
-
-                {/* Lista de videos adjuntos */}
-                <div className="flex flex-wrap gap-2.5 pt-1">
-                  {(editingProduct?.videos || []).map((videoUrl, idx) => (
-                    <div
-                      key={idx}
-                      className="relative group w-24 h-16 bg-black rounded-xl border border-purple-300 overflow-hidden flex items-center justify-center shadow-xs"
-                    >
-                      <video src={videoUrl} className="w-full h-full object-cover opacity-80" />
-                      <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                        <Play className="w-4 h-4 text-white fill-white/80" />
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const updated = (editingProduct?.videos || []).filter((_, i) => i !== idx);
-                          setEditingProduct({ ...editingProduct, videos: updated });
-                        }}
-                        className="absolute top-0.5 right-0.5 w-4 h-4 bg-red-600 hover:bg-red-500 text-white rounded-full flex items-center justify-center text-[10px] opacity-90 group-hover:opacity-100 transition-opacity z-10"
-                        title="Eliminar video"
-                      >
-                        ✕
-                      </button>
-                    </div>
-                  ))}
-                  {(!editingProduct?.videos || editingProduct.videos.length === 0) && (
-                    <span className="text-[11px] text-gray-400 italic">No hay videos asignados aún (opcional)</span>
-                  )}
-                </div>
               </div>
-
-              <div>
-                <label className="block text-gray-700 font-bold mb-1">
-                  Descripción Comercial
-                </label>
-                <textarea
-                  rows={3}
-                  value={editingProduct?.description || ''}
-                  onChange={(e) => setEditingProduct({ ...editingProduct, description: e.target.value })}
-                  className="w-full bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 text-gray-900 focus:outline-none focus:border-black focus:bg-white font-medium"
-                />
-              </div>
-
-              {/* Logistics / Packing Specs */}
-              <div className="p-3.5 sm:p-4 bg-gray-50 rounded-xl border border-gray-200 space-y-3">
-                <span className="text-gray-900 font-bold block">
-                  Especificaciones de Empaque & Importación
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
-                  <div>
-                    <label className="block text-[10px] text-gray-500 font-medium mb-1">Peso Bruto (kg)</label>
-                    <input
-                      type="number"
-                      step="0.01"
-                      value={editingProduct?.gross_weight_kg || 0}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, gross_weight_kg: Number(e.target.value) })}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-gray-500 font-medium mb-1">Largo x Ancho (mm)</label>
-                    <input
-                      type="text"
-                      placeholder="380x290"
-                      onChange={(e) => {
-                        const parts = e.target.value.split('x');
-                        setEditingProduct({
-                          ...editingProduct,
-                          length_mm: Number(parts[0]) || 0,
-                          width_mm: Number(parts[1]) || 0,
-                        });
-                      }}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-[10px] text-gray-500 font-medium mb-1">Detalles Empaque</label>
-                    <input
-                      type="text"
-                      value={editingProduct?.package_details || ''}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, package_details: e.target.value })}
-                      className="w-full bg-white border border-gray-200 rounded-lg px-2.5 py-2 text-gray-900 font-medium"
-                    />
-                  </div>
-                </div>
-              </div>
-
-              {/* Feedback Alert Banner */}
-              {saveFeedback && (
-                <div
-                  className={`p-3.5 rounded-xl border flex items-center gap-2.5 text-xs font-bold break-words ${
-                    saveFeedback.type === 'success'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                      : 'bg-red-50 text-red-800 border-red-200'
-                  }`}
-                >
-                  {saveFeedback.type === 'success' ? (
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
-                  )}
-                  <span className="flex-1">{saveFeedback.message}</span>
-                </div>
-              )}
-
-              <div className="flex flex-col-reverse sm:flex-row justify-end gap-2.5 sm:gap-3 pt-3 border-t border-gray-100 shrink-0">
-                <button
-                  type="button"
-                  disabled={isSaving}
-                  onClick={() => {
-                    setIsProductModalOpen(false);
-                    setSaveFeedback(null);
-                  }}
-                  className="w-full sm:w-auto px-4 py-2.5 rounded-lg bg-gray-100 text-gray-700 hover:bg-gray-200 font-bold transition-colors disabled:opacity-50 text-center"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSaving}
-                  className="w-full sm:w-auto justify-center px-6 py-2.5 rounded-lg bg-black hover:bg-gray-800 text-white font-black uppercase tracking-wider shadow-sm transition-colors flex items-center gap-2 disabled:opacity-60"
-                >
-                  {isSaving ? (
-                    <>
-                      <Loader2 className="w-4 h-4 text-lime animate-spin" />
-                      <span>Guardando en Catálogo...</span>
-                    </>
-                  ) : (
-                    <span>Guardar en Catálogo</span>
-                  )}
-                </button>
-              </div>
-
             </form>
           </div>
         </div>

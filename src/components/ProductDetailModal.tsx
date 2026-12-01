@@ -148,6 +148,35 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
     .filter((p) => p.id !== product.id)
     .slice(0, 4);
 
+  // Extract editable technical specs from product.dimensions (JSONB)
+  const techSpecs =
+    product.dimensions && typeof product.dimensions === 'object' ? product.dimensions : {};
+
+  const techFeatures: string[] = (
+    Array.isArray(techSpecs.tech_features) && techSpecs.tech_features.some((f) => f?.trim())
+      ? techSpecs.tech_features
+      : Array.isArray(product.materials)
+      ? product.materials
+      : []
+  )
+    .map((f) => (typeof f === 'string' ? f.trim() : ''))
+    .filter(Boolean);
+
+  const hasCustomSpecCard = Boolean(
+    techSpecs.spec_card_title?.trim() ||
+      techSpecs.spec_card_description?.trim() ||
+      techSpecs.spec_metric_label?.trim() ||
+      techSpecs.spec_metric_value?.trim()
+  );
+
+  const compatCards = [
+    { label: 'Cilindrada Recomendada', value: techSpecs.compat_displacement?.trim() },
+    { label: 'Posición de Montaje', value: techSpecs.compat_position?.trim() },
+    { label: 'Tipo de Anclaje', value: techSpecs.compat_mounting?.trim() },
+  ].filter((c) => Boolean(c.value));
+
+  const featureIcons = [Wrench, Layers, Award, ShieldCheck];
+
   return (
     <div
       role="dialog"
@@ -617,48 +646,70 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
             <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
               <div className="md:col-span-7 space-y-4">
                 <h3 id="technical-specs-heading" className="text-xl font-black text-black uppercase tracking-tight">
-                  Ingeniería de Alto Rendimiento para Motos
+                  {techSpecs.tech_title?.trim() || product.name}
                 </h3>
-                <p className="text-sm text-gray-600 leading-relaxed">
-                  Diseñado para soportar las exigencias más altas tanto en conducción urbana agresiva como en circuitos de velocidad. Fabricado en acero de alto carbono con templado térmico por inducción para garantizar un coeficiente de fricción parejo y prevenir cualquier cristalización de las pastillas.
+                <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
+                  {techSpecs.tech_description?.trim() ||
+                    product.description?.trim() ||
+                    'Repuesto de alta calidad disponible en el catálogo oficial de MPR Motopartes y Repuestos. Consulta con nuestros asesores para más detalles técnicos sobre esta referencia.'}
                 </p>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-                  <div className="flex items-center gap-2.5 text-xs text-gray-800 font-semibold">
-                    <Wrench className="w-4 h-4 text-black shrink-0" />
-                    <span>Corte de precisión CNC láser</span>
+                {techFeatures.length > 0 && (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                    {techFeatures.map((feature, idx) => {
+                      const IconComp = featureIcons[idx % featureIcons.length];
+                      return (
+                        <div key={idx} className="flex items-center gap-2.5 text-xs text-gray-800 font-semibold">
+                          <IconComp className="w-4 h-4 text-black shrink-0" />
+                          <span>{feature}</span>
+                        </div>
+                      );
+                    })}
                   </div>
-                  <div className="flex items-center gap-2.5 text-xs text-gray-800 font-semibold">
-                    <Layers className="w-4 h-4 text-black shrink-0" />
-                    <span>Acero inoxidable 420 (2Cr13)</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 text-xs text-gray-800 font-semibold">
-                    <Award className="w-4 h-4 text-black shrink-0" />
-                    <span>Disipación térmica por ranurado wave</span>
-                  </div>
-                  <div className="flex items-center gap-2.5 text-xs text-gray-800 font-semibold">
-                    <ShieldCheck className="w-4 h-4 text-black shrink-0" />
-                    <span>Resistencia contra la fatiga de frenado</span>
-                  </div>
-                </div>
+                )}
               </div>
 
               {/* Right technical highlight card */}
               <div className="md:col-span-5 bg-gradient-to-br from-neutral-900 to-black text-white p-6 sm:p-8 rounded-2xl shadow-lg relative overflow-hidden">
                 <div className="relative z-10">
                   <span className="text-[10px] font-black uppercase tracking-widest text-lime mb-2 block">
-                    MPR TECH SPEC
+                    {techSpecs.spec_card_badge?.trim() || 'MPR TECH SPEC'}
                   </span>
-                  <h4 className="text-xl font-black tracking-tight mb-3">
-                    CONTROL & SEGURIDAD TOTAL
-                  </h4>
-                  <p className="text-xs text-gray-300 leading-relaxed mb-4">
-                    Geometría optimizada para evacuación inmediata de agua, suciedad y partículas de asbesto/cerámica. Mantiene el disco refrigerado aun en descensos prolongados o frenadas bruscas.
-                  </p>
-                  <div className="flex items-center justify-between text-xs pt-3 border-t border-neutral-800">
-                    <span className="text-gray-400">Tolerancia de alabeo:</span>
-                    <span className="font-mono text-lime font-bold">&lt; 0.05 mm</span>
-                  </div>
+                  {hasCustomSpecCard ? (
+                    <>
+                      <h4 className="text-xl font-black tracking-tight mb-3 uppercase">
+                        {techSpecs.spec_card_title?.trim() || product.name}
+                      </h4>
+                      {techSpecs.spec_card_description?.trim() && (
+                        <p className="text-xs text-gray-300 leading-relaxed mb-4 whitespace-pre-line">
+                          {techSpecs.spec_card_description.trim()}
+                        </p>
+                      )}
+                      {(techSpecs.spec_metric_label?.trim() || techSpecs.spec_metric_value?.trim()) && (
+                        <div className="flex items-center justify-between gap-3 text-xs pt-3 border-t border-neutral-800">
+                          <span className="text-gray-400">
+                            {techSpecs.spec_metric_label?.trim() || 'Especificación:'}
+                          </span>
+                          <span className="font-mono text-lime font-bold text-right">
+                            {techSpecs.spec_metric_value?.trim() || 'Verificado'}
+                          </span>
+                        </div>
+                      )}
+                    </>
+                  ) : (
+                    <>
+                      <h4 className="text-xl font-black tracking-tight mb-3 uppercase">
+                        RESPALDO & CALIDAD MPR
+                      </h4>
+                      <p className="text-xs text-gray-300 leading-relaxed mb-4">
+                        Referencia verificada de la línea {product.category || 'Repuestos'} ({product.brand || 'MPR'}). Asesoría técnica directa con nuestro equipo para confirmar medidas y aplicación en tu motocicleta.
+                      </p>
+                      <div className="flex items-center justify-between gap-3 text-xs pt-3 border-t border-neutral-800">
+                        <span className="text-gray-400">Referencia SKU:</span>
+                        <span className="font-mono text-lime font-bold">{product.sku}</span>
+                      </div>
+                    </>
+                  )}
                 </div>
               </div>
             </div>
@@ -666,27 +717,40 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
 
           {/* Tab 2: Compatibilidad de Motos */}
           {activeTab === 'compatibility' && (
-            <div className="bg-gray-50 rounded-2xl p-6 sm:p-8 border border-gray-100">
-              <h3 className="text-lg font-black text-black uppercase mb-3">
-                Guía de Compatibilidad y Montaje
-              </h3>
-              <p className="text-sm text-gray-600 mb-6 max-w-2xl">
-                Este repuesto cuenta con medidas de anclaje estándar. Antes de la instalación, verifica el diámetro exterior, diámetro de centro y la distancia entre tornillos de sujeción:
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-                  <span className="text-gray-400 font-bold block mb-1">Cilindrada Recomendada</span>
-                  <span className="font-extrabold text-black text-sm">150cc — 600cc</span>
-                </div>
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-                  <span className="text-gray-400 font-bold block mb-1">Posición de Montaje</span>
-                  <span className="font-extrabold text-black text-sm">Delantero / Trasero (Según modelo)</span>
-                </div>
-                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
-                  <span className="text-gray-400 font-bold block mb-1">Tipo de Anclaje</span>
-                  <span className="font-extrabold text-black text-sm">Tornillería directa OEM</span>
-                </div>
+            <div className="bg-gray-50 rounded-2xl p-6 sm:p-8 border border-gray-100 space-y-5">
+              <div>
+                <h3 className="text-lg font-black text-black uppercase mb-2">
+                  {techSpecs.compat_title?.trim() || 'Guía de Compatibilidad y Montaje'}
+                </h3>
+                <p className="text-sm text-gray-600 max-w-2xl whitespace-pre-line">
+                  {techSpecs.compat_description?.trim() ||
+                    (techSpecs.compat_models?.trim() || compatCards.length > 0
+                      ? 'Verifica la referencia, modelo y año de tu motocicleta antes de realizar la instalación:'
+                      : 'Consulta directamente con un asesor MPR para confirmar la compatibilidad exacta de esta referencia con el modelo y año de tu motocicleta.')}
+                </p>
               </div>
+
+              {techSpecs.compat_models?.trim() && (
+                <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                  <span className="text-gray-400 font-bold text-xs uppercase tracking-wider block mb-1">
+                    Modelos de Moto Compatibles
+                  </span>
+                  <span className="font-black text-black text-sm">
+                    {techSpecs.compat_models.trim()}
+                  </span>
+                </div>
+              )}
+
+              {compatCards.length > 0 && (
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
+                  {compatCards.map((card) => (
+                    <div key={card.label} className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+                      <span className="text-gray-400 font-bold block mb-1">{card.label}</span>
+                      <span className="font-extrabold text-black text-sm">{card.value}</span>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           )}
 
@@ -701,25 +765,27 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                 <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                   <span className="text-gray-400 block mb-1">Dimensiones de Caja:</span>
                   <span className="font-black text-black text-sm">
-                    {product.length_mm || 380} × {product.width_mm || 290} × {product.height_mm || 280} mm
+                    {product.length_mm || product.width_mm || product.height_mm
+                      ? `${product.length_mm || 0} × ${product.width_mm || 0} × ${product.height_mm || 0} mm`
+                      : 'Por confirmar'}
                   </span>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                   <span className="text-gray-400 block mb-1">Peso Bruto:</span>
                   <span className="font-black text-black text-sm">
-                    {product.gross_weight_kg ? `${product.gross_weight_kg} kg` : '2.35 kg'}
+                    {product.gross_weight_kg ? `${product.gross_weight_kg} kg` : 'Por confirmar'}
                   </span>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                   <span className="text-gray-400 block mb-1">Peso Neto:</span>
                   <span className="font-black text-black text-sm">
-                    {product.net_weight_kg ? `${product.net_weight_kg} kg` : '1.62 kg'}
+                    {product.net_weight_kg ? `${product.net_weight_kg} kg` : 'Por confirmar'}
                   </span>
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
                   <span className="text-gray-400 block mb-1">Empaque:</span>
                   <span className="font-bold text-gray-800 text-xs">
-                    {product.package_details || 'Caja individual de exportación reforzada'}
+                    {product.package_details?.trim() || 'Empaque protegido estándar para envío nacional'}
                   </span>
                 </div>
               </div>
@@ -737,17 +803,29 @@ export const ProductDetailModal: React.FC<ProductDetailModalProps> = ({
                   <h4 className="font-bold text-black text-sm flex items-center gap-2">
                     <Truck className="w-4 h-4 text-black" /> Tiempos de Entrega
                   </h4>
-                  <p>• Ciudades principales de Colombia: 1 a 3 días hábiles.</p>
-                  <p>• Resto del país: 2 a 5 días hábiles a través de Servientrega, Coordinadora o Envía.</p>
-                  <p>• Envío 100% asegurado ante extravío o daño en tránsito.</p>
+                  {product.shipping_returns_info?.trim() ? (
+                    <p className="whitespace-pre-line leading-relaxed">{product.shipping_returns_info.trim()}</p>
+                  ) : (
+                    <>
+                      <p>• Ciudades principales de Colombia: 1 a 3 días hábiles.</p>
+                      <p>• Resto del país: 2 a 5 días hábiles a través de Servientrega, Coordinadora o Envía.</p>
+                      <p>• Envío 100% asegurado ante extravío o daño en tránsito.</p>
+                    </>
+                  )}
                 </div>
                 <div className="bg-white p-4 rounded-xl border border-gray-200 shadow-sm space-y-2">
                   <h4 className="font-bold text-black text-sm flex items-center gap-2">
                     <ShieldCheck className="w-4 h-4 text-black" /> Garantía de Fábrica
                   </h4>
-                  <p>• Cobertura de 30 días contra cualquier defecto de manufactura.</p>
-                  <p>• Soporte postventa y asesoría técnica directa con expertos en motocicletas.</p>
-                  <p>• Facturación legal conforme a las exigencias DIAN para empresas y personas naturales.</p>
+                  {product.warranty?.trim() ? (
+                    <p className="whitespace-pre-line leading-relaxed">{product.warranty.trim()}</p>
+                  ) : (
+                    <>
+                      <p>• Cobertura de 30 días contra cualquier defecto de manufactura.</p>
+                      <p>• Soporte postventa y asesoría técnica directa con expertos en motocicletas.</p>
+                      <p>• Facturación legal conforme a las exigencias DIAN para empresas y personas naturales.</p>
+                    </>
+                  )}
                 </div>
               </div>
             </div>

@@ -15,6 +15,26 @@ export interface Profile {
   updated_at?: string;
 }
 
+export interface ProductTechSpecs {
+  // Pestaña 1: Detalles Técnicos
+  tech_title?: string;
+  tech_description?: string;
+  tech_features?: string[];
+  spec_card_badge?: string;
+  spec_card_title?: string;
+  spec_card_description?: string;
+  spec_metric_label?: string;
+  spec_metric_value?: string;
+
+  // Pestaña 2: Compatibilidad de Motos
+  compat_title?: string;
+  compat_description?: string;
+  compat_models?: string;
+  compat_displacement?: string;
+  compat_position?: string;
+  compat_mounting?: string;
+}
+
 export interface Product {
   id: string;
   sku: string;
@@ -40,6 +60,10 @@ export interface Product {
   reviews_count?: number;
   description?: string;
   brand?: string;
+  dimensions?: ProductTechSpecs | null;
+  materials?: string[] | null;
+  warranty?: string | null;
+  shipping_returns_info?: string | null;
 }
 
 export type DiscountType = 'percentage' | 'fixed';
