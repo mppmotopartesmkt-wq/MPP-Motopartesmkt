@@ -14,6 +14,7 @@ import { CheckoutModal } from '../components/CheckoutModal';
 import { ProductDetailModal } from '../components/ProductDetailModal';
 import { SearchModal } from '../components/SearchModal';
 import { ProfileModal } from '../components/ProfileModal';
+import { WhatsAppButton, getWhatsAppUrl } from '../components/WhatsAppButton';
 import { Product } from '../types';
 import { fetchProducts, markOrderPaid } from '../services/api';
 import {
@@ -667,14 +668,19 @@ export const Home: React.FC<HomeProps> = ({ onNavigateToAdmin }) => {
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-gray-100 text-left">
-              <div className="bg-gray-50 rounded-2xl p-4 flex flex-col gap-1 border border-gray-100">
+              <a
+                href={getWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-gray-50 hover:bg-[#25D366]/10 rounded-2xl p-4 flex flex-col gap-1 border border-gray-100 hover:border-[#25D366]/40 transition-colors"
+              >
                 <div className="flex items-center gap-2 text-black font-black text-xs uppercase">
-                  <Phone className="w-4 h-4 text-lime-dark" />
+                  <Phone className="w-4 h-4 text-[#25D366]" />
                   <span>WhatsApp & Teléfono</span>
                 </div>
-                <p className="text-xs text-gray-600 font-bold mt-1">+57 318 423 9845</p>
+                <p className="text-xs text-gray-800 font-bold mt-1">+57 316 134 2415</p>
                 <p className="text-[11px] text-gray-400">Lunes a Sábado 8am - 6pm</p>
-              </div>
+              </a>
 
               <div className="bg-gray-50 rounded-2xl p-4 flex flex-col gap-1 border border-gray-100">
                 <div className="flex items-center gap-2 text-black font-black text-xs uppercase">
@@ -695,7 +701,16 @@ export const Home: React.FC<HomeProps> = ({ onNavigateToAdmin }) => {
               </div>
             </div>
 
-            <div className="pt-4">
+            <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
+              <a
+                href={getWhatsAppUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#25D366] hover:bg-[#1ebe5d] text-white font-black px-6 py-3 rounded-full text-xs uppercase tracking-wider transition-all shadow-xs inline-flex items-center gap-2"
+              >
+                <Phone className="w-3.5 h-3.5" />
+                <span>Chatear por WhatsApp</span>
+              </a>
               <button
                 onClick={() => {
                   setActiveNav('tienda');
@@ -719,6 +734,9 @@ export const Home: React.FC<HomeProps> = ({ onNavigateToAdmin }) => {
           window.scrollTo({ top: 0, behavior: 'smooth' });
         }}
       />
+
+      {/* FLOATING WHATSAPP BUTTON */}
+      <WhatsAppButton />
 
       {/* 5. MODALS & DRAWERS */}
       <CartDrawer onProceedToCheckout={() => setIsCheckoutOpen(true)} />
